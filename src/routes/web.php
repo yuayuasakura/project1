@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     // 所持状況（Ajax）
     Route::patch('/goods/{goods}/quantity', [UserGoodsController::class, 'updateQuantity'])->name('user-goods.quantity');
     Route::patch('/goods/{goods}/collect-type', [UserGoodsController::class, 'updateCollectType'])->name('user-goods.collect-type');
+    Route::patch('/goods/{goods}/target-quantity', [UserGoodsController::class, 'updateTargetQuantity'])->name('user-goods.target-quantity');
 
     // まとめて各1に登録（Ajax）
     Route::get('/user-goods/bulk-one/candidates', [BulkOneController::class, 'candidates'])->name('user-goods.bulk-one.candidates');

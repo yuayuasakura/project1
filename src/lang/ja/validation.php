@@ -169,6 +169,7 @@ return [
         'current_password'      => '現在のパスワード',
         'quantity'              => '所持数',
         'collect_type'          => '管理方法',
+        'target_quantity'       => '目標回収個数',
         'keyword'               => '検索キーワード',
         'member'                => 'メンバー',
         'category'              => '種類',

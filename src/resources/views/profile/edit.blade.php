@@ -14,7 +14,7 @@
         <summary style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; min-height: 72px; cursor: pointer; list-style: none;">
             {{-- アイコン（名前の1文字目） --}}
             <span aria-hidden="true"
-                  style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; background: #e0e7ff; color: #4f46e5;
+                  style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 50%; background: rgb(var(--color-brand-light)); color: rgb(var(--color-brand));
                          display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: bold;">
                 {{ mb_substr($user->name, 0, 1) }}
             </span>

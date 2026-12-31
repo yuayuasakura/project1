@@ -1,3 +1,30 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+    サイト全体の色（キャラクターの衣装に合わせた紺）。色を変えるときはここだけ直す
+    値は「R G B」の形で書く。Tailwind（tailwind.config.js）からも、HTML の style からも、この変数を使う
+      Tailwind のクラス … bg-brand / text-brand / hover:bg-brand-dark / bg-brand-light / decoration-accent など
+      style や <style> の中 … rgb(var(--color-brand)) のように書く
+*/
+:root {
+    --color-brand: 31 58 110;        /* メイン #1F3A6E（検索ボタン、リンク、選択中のメニューの文字） */
+    --color-brand-dark: 22 43 84;    /* メインの濃い色 #162B54（ボタンやリンクにカーソルを乗せたとき） */
+    --color-brand-light: 238 242 248;/* メインの薄い色 #EEF2F8（選択中のメニューの背景） */
+    --color-accent: 184 146 74;      /* アクセント #B8924A（選択中のメニューの下線だけ。文字には使わない） */
+}
+
+@layer base {
+    /* 入力欄を選んだときの枠線を紺にする（@tailwindcss/forms の初期値の青を上書き） */
+    [type]:focus, input:focus, select:focus, textarea:focus {
+        --tw-ring-color: rgb(var(--color-brand));
+        border-color: rgb(var(--color-brand));
+    }
+
+    /* ボタンやリンクをキーボードで選んだときの枠線も紺にする */
+    a:focus-visible, button:focus-visible, summary:focus-visible {
+        outline: 2px solid rgb(var(--color-brand));
+        outline-offset: 2px;
+    }
+}

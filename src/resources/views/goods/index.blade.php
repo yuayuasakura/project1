@@ -9,7 +9,7 @@
         @endforeach
         <input type="text" name="keyword" value="{{ request('keyword') }}" placeholder="グッズ名で検索"
                class="flex-1 border rounded-l px-3 py-2">
-        <button type="submit" class="bg-indigo-500 text-white px-4 rounded-r">検索</button>
+        <button type="submit" class="bg-brand hover:bg-brand-dark text-white px-4 rounded-r">検索</button>
     </form>
 
     {{-- 検索・絞り込みの条件が正しくなかったとき（その条件は外して表示している） --}}
@@ -64,6 +64,20 @@
             @endif
         </div>
 
+        {{-- 回収一覧のときだけ：表示しているグッズ全体の回収率（目標回収個数を決めたグッズだけで計算） --}}
+        @if (! empty($totalRate))
+            <div style="margin-bottom: 16px; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px;">
+                    <span style="font-weight: bold;">回収率</span>
+                    <span>{{ $totalRate['owned'] }} / {{ $totalRate['target'] }}個（{{ $totalRate['rate'] }}%）</span>
+                </div>
+                <div role="progressbar" aria-label="全体の回収率" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $totalRate['rate'] }}"
+                     style="height: 10px; background: #eee; border-radius: 9999px; overflow: hidden;">
+                    <div style="height: 100%; width: {{ $totalRate['rate'] }}%; background: rgb(var(--color-brand));"></div>
+                </div>
+            </div>
+        @endif
+
         @if ($goods->isEmpty())
             <p style="font-size: 14px; color: #888;">該当するグッズがありません</p>
         @else
@@ -79,9 +93,13 @@
                                 <div style="width: 100%; aspect-ratio: 1 / 1; background: #eee; border-radius: 8px;"></div>
                             @endif
 
-                            {{-- 持っているグッズには印を付ける --}}
-                            @if ($mine && $mine->quantity > 0)
-                                <span style="position: absolute; top: 4px; right: 4px; background: #6366f1; color: #fff; font-size: 10px; padding: 1px 4px; border-radius: 4px;">
+                            {{-- 回収で目標を決めたグッズは「所持数/目標」、ほかは持っているグッズに印を付ける --}}
+                            @if ($mine?->collectRate() !== null)
+                                <span style="position: absolute; top: 4px; right: 4px; background: {{ $mine->collectRate() >= 100 ? '#16a34a' : 'rgb(var(--color-brand))' }}; color: #fff; font-size: 10px; padding: 1px 4px; border-radius: 4px;">
+                                    {{ $mine->quantity }}/{{ $mine->target_quantity }}
+                                </span>
+                            @elseif ($mine && $mine->quantity > 0)
+                                <span style="position: absolute; top: 4px; right: 4px; background: rgb(var(--color-brand)); color: #fff; font-size: 10px; padding: 1px 4px; border-radius: 4px;">
                                     {{ $mine->collect_type === 'collect' ? $mine->quantity . '個' : '所持' }}
                                 </span>
                             @endif

@@ -90,7 +90,7 @@
                 background: #1f2937; color: #fff; border-radius: 12px; padding: 12px 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
         <span id="bulk-one-toast-text" style="font-size: 14px;"></span>
         <button type="button" id="bulk-one-undo"
-                style="min-height: 44px; padding: 0 12px; border: none; background: none; color: #a5b4fc; font-weight: bold; font-size: 15px;">
+                style="min-height: 44px; padding: 0 12px; border: none; background: none; color: rgb(var(--color-brand-light)); font-weight: bold; font-size: 15px;">
             元に戻す
         </button>
     </div>
@@ -170,7 +170,7 @@
         root.querySelectorAll(`.bulk-one-choice[data-kind="${kind}"]`).forEach((button) => {
             const on = button.dataset.id === id;
             button.setAttribute('aria-pressed', on ? 'true' : 'false');
-            button.querySelector('.bulk-one-icon').style.borderColor = on ? '#6366f1' : '#ddd';
+            button.querySelector('.bulk-one-icon').style.borderColor = on ? 'rgb(var(--color-brand))' : '#ddd';
             button.querySelector('span').style.fontWeight = on ? 'bold' : 'normal';
         });
     }
@@ -248,7 +248,7 @@
             if (item.collect_type === 'one') {
                 const note = document.createElement('p');
                 note.textContent = '各1に設定済み';
-                note.style.cssText = 'font-size: 12px; color: #6366f1;';
+                note.style.cssText = 'font-size: 12px; color: rgb(var(--color-brand));';
                 text.append(note);
             }
             // 最初は全部チェックを入れておく（すでに各1のものもチェック済み）
@@ -258,7 +258,7 @@
             checkbox.value = item.id;
             checkbox.className = 'bulk-one-check';
             checkbox.setAttribute('aria-label', `${item.name} を各1に登録する`);
-            checkbox.style.cssText = 'width: 28px; height: 28px; flex-shrink: 0; accent-color: #6366f1;';
+            checkbox.style.cssText = 'width: 28px; height: 28px; flex-shrink: 0; accent-color: rgb(var(--color-brand));';
             checkbox.addEventListener('change', updateButton);
             row.append(thumb, text, checkbox);
         }
@@ -275,7 +275,7 @@
         const count = checkedIds().length;
         submit.textContent = `${count}件を各1に登録する`;
         submit.disabled = count === 0;
-        submit.style.background = count === 0 ? '#c7c9d9' : '#6366f1';
+        submit.style.background = count === 0 ? '#c7c9d9' : 'rgb(var(--color-brand))';
     }
 
     // ---- 登録する ----
