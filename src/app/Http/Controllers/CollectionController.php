@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Goods;
+use App\Models\UserGoods;
 use Illuminate\Http\Request;
 
 // 回収一覧：管理方法を「回収」にしたグッズだけを表示する
@@ -21,6 +22,9 @@ class CollectionController extends Controller
 
         $goods = Goods::searchForUser($filters, auth()->id());
 
+        // 表示しているグッズ全体の回収率（目標回収個数を決めたグッズだけで計算）
+        $totalRate = UserGoods::totalCollectRate($goods->map(fn ($item) => $item->userGoods->first()));
+
         // グッズ一覧と同じ画面を使う
         return view('goods.index', [
             'goods'  => $goods,
@@ -29,6 +33,7 @@ class CollectionController extends Controller
             'action' => route('collections.index'),
             'select' => null,   // 回収の画面ではプルダウンを出さない
             'filterErrors' => $filterErrors,
+            'totalRate'    => $totalRate,
         ]);
     }
 }

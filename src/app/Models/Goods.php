@@ -78,9 +78,29 @@ class Goods extends Model
      */
     public function scopeWhereNameContains($query, string $keyword)
     {
-        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
+        return $query->whereRaw("name LIKE ? ESCAPE '!'", [self::likePattern($keyword)]);
+    }
 
-        return $query->whereRaw("name LIKE ? ESCAPE '!'", ['%' . $escaped . '%']);
+    /**
+     * キーワード検索：グッズ名・種類名・種類の別の呼び方（categories.aliases）のどれかに含むもの
+     * 例：「アクリルスタンド」でも「アクスタ」でも、種類がアクスタのグッズが出る
+     */
+    public function scopeWhereKeyword($query, string $keyword)
+    {
+        $pattern = self::likePattern($keyword);
+
+        // OR を ( ) でまとめて、ほかの絞り込み（メンバーなど）と AND でつながるようにする
+        return $query->where(fn ($q) => $q
+            ->whereNameContains($keyword)
+            ->orWhereHas('category', fn ($c) => $c
+                ->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereRaw("aliases LIKE ? ESCAPE '!'", [$pattern])));
+    }
+
+    // 部分一致の LIKE に渡す文字列（% と _ と ! を、ただの文字にする）
+    private static function likePattern(string $keyword): string
+    {
+        return '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword) . '%';
     }
 
     /**
@@ -90,7 +110,7 @@ class Goods extends Model
     {
         return static::with(['member', 'category',
                 'userGoods' => fn ($q) => $q->where('user_id', $userId)])
-            ->when($filters['keyword'] ?? null, fn ($q, $kw) => $q->whereNameContains($kw))
+            ->when($filters['keyword'] ?? null, fn ($q, $kw) => $q->whereKeyword($kw))
             // member が 'group'（全員集合）のときは、集合柄（member_id が NULL）のグッズ
             ->when($filters['member'] ?? null, fn ($q, $id) => $id === self::MEMBER_GROUP
                 ? $q->whereNull('member_id')

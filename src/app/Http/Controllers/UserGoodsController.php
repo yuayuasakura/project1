@@ -7,6 +7,7 @@ use App\Models\UserGoods;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class UserGoodsController extends Controller
 {
@@ -38,6 +39,28 @@ class UserGoodsController extends Controller
         return response()->json($this->toJson($userGoods));
     }
 
+    // 目標回収個数の更新（Ajax）。空欄（null）なら未設定に戻す
+    public function updateTargetQuantity(Request $request, Goods $goods)
+    {
+        $validated = $request->validate([
+            'target_quantity' => ['nullable', 'integer', 'min:1', 'max:' . UserGoods::TARGET_MAX],
+        ]);
+
+        $userGoods = $this->findOrNew($goods);
+
+        // 目標回収個数は、管理方法が「回収」のグッズだけ
+        if ($userGoods->collect_type !== UserGoods::TYPE_COLLECT) {
+            throw ValidationException::withMessages([
+                'target_quantity' => '目標回収個数は、管理方法を「回収」にしたグッズだけ登録できます。',
+            ]);
+        }
+
+        $userGoods->target_quantity = $validated['target_quantity'] ?? null;
+        $userGoods->save();
+
+        return response()->json($this->toJson($userGoods));
+    }
+
     // 自分の所持状況を探す。まだなければ新しく用意する
     private function findOrNew(Goods $goods): UserGoods
     {
@@ -61,6 +84,8 @@ class UserGoodsController extends Controller
             'quantity'     => $userGoods->quantity,
             'collect_type' => $userGoods->collect_type,
             'owned'        => $userGoods->quantity > 0,
+            'target_quantity' => $userGoods->target_quantity,
+            'collect_rate'    => $userGoods->collectRate(),   // 回収率（%）。目標が未設定なら null
         ];
     }
 }

@@ -14,6 +14,15 @@ export default {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
+            // サイトの色。実際の値は resources/css/app.css の :root（--color-brand など）で決めている
+            colors: {
+                brand: {
+                    DEFAULT: 'rgb(var(--color-brand) / <alpha-value>)',
+                    dark: 'rgb(var(--color-brand-dark) / <alpha-value>)',
+                    light: 'rgb(var(--color-brand-light) / <alpha-value>)',
+                },
+                accent: 'rgb(var(--color-accent) / <alpha-value>)',
+            },
         },
     },
 

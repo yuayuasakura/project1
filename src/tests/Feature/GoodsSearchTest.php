@@ -22,11 +22,15 @@ class GoodsSearchTest extends TestCase
         $this->user = User::factory()->create();
 
         DB::table('members')->insert([['id' => 1, 'name' => 'A', 'display_order' => 1]]);
-        DB::table('categories')->insert([['id' => 1, 'name' => '缶バッジ']]);
+        DB::table('categories')->insert([
+            ['id' => 1, 'name' => '缶バッジ', 'aliases' => null],
+            ['id' => 2, 'name' => 'アクスタ', 'aliases' => 'アクリルスタンド,スタンド'],
+        ]);
         DB::table('goods')->insert([
             ['id' => 1, 'name' => '缶バッジ A', 'member_id' => 1, 'category_id' => 1],
             ['id' => 2, 'name' => '100%缶バッジ', 'member_id' => 1, 'category_id' => 1],
-            ['id' => 3, 'name' => 'A_B アクスタ', 'member_id' => null, 'category_id' => 1],
+            ['id' => 3, 'name' => 'A_B アクスタ', 'member_id' => null, 'category_id' => 2],
+            ['id' => 4, 'name' => 'デビュー アクリルスタンド A', 'member_id' => 1, 'category_id' => 2],
         ]);
     }
 
@@ -41,6 +45,21 @@ class GoodsSearchTest extends TestCase
     public function test_キーワードは部分一致で探せる(): void
     {
         $this->assertSame([1, 2], $this->ids('/goods?keyword=' . urlencode('缶バッジ')));
+    }
+
+    public function test_種類の名前や別の呼び方でも探せる(): void
+    {
+        // 名前に「アクスタ」がなくても、種類がアクスタなら出る
+        $this->assertSame([3, 4], $this->ids('/goods?keyword=' . urlencode('アクスタ')));
+        // 別の呼び方（aliases）でも、種類がアクスタのグッズが出る
+        $this->assertSame([3, 4], $this->ids('/goods?keyword=' . urlencode('アクリルスタンド')));
+        $this->assertSame([3, 4], $this->ids('/goods?keyword=' . urlencode('スタンド')));
+    }
+
+    public function test_キーワードとほかの絞り込みは両方そろったものだけ(): void
+    {
+        // 種類のヒット（OR）がメンバーの絞り込みを飛びこえない
+        $this->assertSame([4], $this->ids('/goods?member=1&keyword=' . urlencode('アクスタ')));
     }
 
     public function test_キーワードの記号はただの文字として探す(): void
@@ -59,9 +78,9 @@ class GoodsSearchTest extends TestCase
             ->assertSee('正しくない条件があったため、その条件を外して表示しています')
             ->assertSee('メンバーの形式が正しくありません。');
 
-        // member は外れ、category=1 の絞り込みは効いたまま（3件とも種類1）
+        // member は外れ、category=1 の絞り込みは効いたまま（種類1のグッズだけ）
         preg_match_all('#/goods/(\d+)"#', $response->getContent(), $m);
-        $this->assertSame(['1', '2', '3'], $m[1]);
+        $this->assertSame(['1', '2'], $m[1]);
     }
 
     public function test_回収一覧でも正しくない条件はエラーを表示する(): void

@@ -23,11 +23,11 @@ class MasterDataSeeder extends Seeder
         // 「メンバーから選ぶ」の「全員集合」の画像（集合柄は member_id が NULL なので、members テーブルには入れない）
         $this->copyImage('members/all.jpg', 'members');
 
-        // ② 種類
+        // ② 種類（aliases … 検索で使う別の呼び方。カンマ区切り）
         DB::table('categories')->insert([
-            ['name' => '缶バッジ',   'image_path' => $this->copyImage('categories/badge.jpg', 'categories')],
-            ['name' => 'アクスタ',   'image_path' => $this->copyImage('categories/akusuta.jpg', 'categories')],
-            ['name' => 'アクキー',   'image_path' => $this->copyImage('categories/akukey.jpg', 'categories')],
+            ['name' => '缶バッジ',   'aliases' => '缶バッチ,バッジ,バッチ',            'image_path' => $this->copyImage('categories/badge.jpg', 'categories')],
+            ['name' => 'アクスタ',   'aliases' => 'アクリルスタンド,スタンド',         'image_path' => $this->copyImage('categories/akusuta.jpg', 'categories')],
+            ['name' => 'アクキー',   'aliases' => 'アクリルキーホルダー,キーホルダー', 'image_path' => $this->copyImage('categories/akukey.jpg', 'categories')],
         ]);
 
         // ③ シリーズ

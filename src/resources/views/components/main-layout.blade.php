@@ -45,6 +45,7 @@
             --grid-cols: 4;        /* グッズやアイコンを横に並べる数 */
             --grid-gap: 8px;
             --fixed-bottom: 64px;  /* 右下のボタンやお知らせを置く高さ（下のメニューの上） */
+            --fab-size: 60px;      /* 右下に固定するボタン（欲しい！など）の大きさ */
         }
         /* ---- パソコン用 ---- */
         html[data-view="pc"] {
@@ -57,6 +58,12 @@
 
         .app-container { max-width: var(--app-max); margin: 0 auto; min-height: 100vh; padding: 0 var(--app-pad) 80px; }
         html[data-view="pc"] .app-container { padding-bottom: 48px; }
+        /* 右下のボタン（.app-fab）がある画面は、いちばん下の中身がボタンに隠れないように、
+           ボタンの高さ（--fab-size）＋すき間のぶんだけ下を空けて、スクロールできるようにする */
+        .app-container:has(.app-fab),
+        html[data-view="pc"] .app-container:has(.app-fab) {
+            padding-bottom: calc(var(--fixed-bottom) + 8px + var(--fab-size) + 24px);
+        }
 
         /* グッズやアイコンの並び（スマホ4列／パソコン8列） */
         .app-grid { display: grid; grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr)); gap: var(--grid-gap); }
@@ -70,7 +77,14 @@
         html[data-view="pc"] .app-top-nav { display: flex; gap: 4px; margin-right: auto; margin-left: 32px; }
         .app-top-nav a { padding: 8px 16px; border-radius: 8px; }
         .app-top-nav a:hover { background: #f3f4f6; }
-        .app-top-nav a[aria-current="page"] { font-weight: bold; background: #eef2ff; color: #4338ca; }
+        /* 選択中のメニュー（上のメニュー・下のメニュー共通）：紺の文字・薄い紺の背景・アクセント色の下線
+           下線は文字の下に引く線なので、配置や大きさは変わらない */
+        .app-top-nav a[aria-current="page"],
+        .app-bottom-nav a[aria-current="page"] {
+            font-weight: bold; background: rgb(var(--color-brand-light)); color: rgb(var(--color-brand));
+            text-decoration: underline; text-decoration-color: rgb(var(--color-accent));
+            text-decoration-thickness: 2px; text-underline-offset: 6px;
+        }
 
         /* 右下に固定するボタン（中身の幅の右端に合わせる） */
         .app-fab { position: fixed; z-index: 50; bottom: calc(var(--fixed-bottom) + 8px);
@@ -137,7 +151,7 @@
 <nav class="app-bottom-nav" aria-label="メニュー">
     <div>
         @foreach ($menu as $key => [$label, $url])
-            <a href="{{ $url }}" @if ($active === $key) aria-current="page" style="font-weight: bold;" @endif>{{ $label }}</a>
+            <a href="{{ $url }}" @if ($active === $key) aria-current="page" @endif>{{ $label }}</a>
         @endforeach
     </div>
 </nav>
