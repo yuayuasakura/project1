@@ -45,6 +45,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            // 運営かどうか。$fillable には入れないので、会員登録やプロフィール編集の入力からは変えられない
+            'is_admin' => 'boolean',
         ];
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\GoodsController as AdminGoodsController;
+use App\Http\Controllers\Admin\SeriesController as AdminSeriesController;
 use App\Http\Controllers\BulkOneController;
 use App\Http\Controllers\CollectionController;
 use App\Http\Controllers\GoodsController;
@@ -40,6 +42,22 @@ Route::middleware('auth')->group(function () {
 
     // 欲しい！（Ajax）
     Route::post('/goods/{goods}/wish', [WishController::class, 'toggle'])->name('wishes.toggle');
+});
+
+// 管理画面（運営だけ）。未ログインならログイン画面へ（auth）、運営以外は 403（can:admin … AppServiceProvider の Gate）
+// 削除はユーザーの回収データに影響するので作らない
+Route::middleware(['auth', 'can:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/goods', [AdminGoodsController::class, 'index'])->name('goods.index');
+    Route::get('/goods/create', [AdminGoodsController::class, 'create'])->name('goods.create');
+    Route::post('/goods', [AdminGoodsController::class, 'store'])->name('goods.store');
+    Route::get('/goods/{goods}/edit', [AdminGoodsController::class, 'edit'])->name('goods.edit');
+    Route::put('/goods/{goods}', [AdminGoodsController::class, 'update'])->name('goods.update');
+
+    Route::get('/series', [AdminSeriesController::class, 'index'])->name('series.index');
+    Route::get('/series/create', [AdminSeriesController::class, 'create'])->name('series.create');
+    Route::post('/series', [AdminSeriesController::class, 'store'])->name('series.store');
+    Route::get('/series/{series}/edit', [AdminSeriesController::class, 'edit'])->name('series.edit');
+    Route::put('/series/{series}', [AdminSeriesController::class, 'update'])->name('series.update');
 });
 
 require __DIR__.'/auth.php';
